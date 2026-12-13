@@ -1,10 +1,9 @@
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main, master]
   workflow_dispatch:
-  # Uncomment below after enabling GitHub Pages (Settings -> Pages -> Source: GitHub Actions):
-  # push:
-  #   branches: [main]
 
 permissions:
   contents: read
@@ -37,13 +36,19 @@ jobs:
           npm test
 
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Build static site
         env:
           CI: true
-          VITE_BASE_PATH: ./
+          VITE_BASE_PATH: "${{ steps.pages.outputs.base_path }}/"
         run: npm run build
+
+      - name: Add GitHub Pages SPA fallback and .nojekyll
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

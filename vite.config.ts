@@ -7,9 +7,24 @@ import {defineConfig} from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+function normalizeBasePath(rawBase?: string): string {
+  if (!rawBase) {
+    return './';
+  }
+  const trimmed = rawBase.trim();
+  if (!trimmed || trimmed === './' || trimmed === '.') {
+    return './';
+  }
+  if (trimmed === '/') {
+    return '/';
+  }
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig(() => {
   return {
-    base: process.env.VITE_BASE_PATH ?? './',
+    base: normalizeBasePath(process.env.VITE_BASE_PATH),
     plugins: [
       react(),
       tailwindcss(),
